@@ -6,6 +6,7 @@
 <link rel="icon" href="./icons/admin-icon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icons/admin-icon.svg?v=2">
 <link rel="manifest" href="./admin.webmanifest">
+<meta name="description" content="簡潔記事的雲端提醒管理與監看。">
 <meta name="theme-color" content="#172b4d">
 <title>簡潔記事｜通知管理</title>
 <style>
@@ -14,7 +15,9 @@ body{margin:0;padding:20px;background:#f5f6fa;color:#252936}
 main{max-width:760px;margin:0 auto}
 h1{font-size:22px;margin:8px 0 18px;display:flex;align-items:center;gap:10px}h1 img{width:34px;height:34px;flex:none}
 .panel{background:#fff;border:1px solid #e4e6ed;border-radius:14px;padding:16px;margin:12px 0}
-input,button{font:inherit;border-radius:9px;padding:10px 12px;border:1px solid #d8dbe5}
+input,button,select,textarea{font:inherit;font-size:16px;border-radius:9px;padding:10px 12px;border:1px solid #d8dbe5;min-height:44px}
+:focus-visible{outline:3px solid #4778e8;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 input{width:100%;box-sizing:border-box;margin:6px 0 10px}
 button{background:#4778e8;color:white;border:0;cursor:pointer}
 button.secondary{background:#e9edf7;color:#30394b}
@@ -38,7 +41,7 @@ button.secondary{background:#e9edf7;color:#30394b}
 <input id="password" type="password" autocomplete="current-password" placeholder="輸入 Cloudflare ADMIN_PASSWORD">
 <button id="load">查看通知</button>
 <button id="refresh" class="secondary" hidden>重新整理</button>
-<div id="message" role="status"></div>
+<div id="message" role="status" aria-live="polite"></div>
 <p class="muted">可查看雲端通知資料，並向所有已訂閱推播的裝置發送全站公告。</p>
 </section>
 <section id="broadcastPanel" class="panel" hidden>
@@ -49,7 +52,7 @@ button.secondary{background:#e9edf7;color:#30394b}
   <textarea id="broadcastBody" rows="4" maxlength="300" placeholder="輸入要通知所有使用者的內容" style="width:100%;box-sizing:border-box;margin:6px 0 10px;padding:10px 12px;border:1px solid #d8dbe5;border-radius:9px;font:inherit;resize:vertical;"></textarea>
   <p class="muted" style="margin:0 0 10px;">只會發送給已開啟雲端通知且訂閱仍有效的裝置。發送前會再次確認。</p>
   <button id="broadcastSend">發送全站通知</button>
-  <div id="broadcastResult" class="muted" role="status" style="margin-top:10px;"></div>
+  <div id="broadcastResult" class="muted" role="status" aria-live="polite" style="margin-top:10px;"></div>
 </section>
 <section id="sortPanel" class="panel toolbar" hidden><label for="sort">通知排序</label><select id="sort"><option value="newest">時間：新到舊</option><option value="oldest">時間：舊到新</option><option value="pending">未送出優先</option><option value="sent">已送出優先</option></select></section>
 <div id="summary"></div>
