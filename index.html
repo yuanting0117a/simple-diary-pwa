@@ -3,24 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="簡單記錄待辦事項、日期、課程與行程的離線 PWA；資料保存在本機，可匯出 JSON 備份。">
   <meta name="theme-color" content="#f7f7f9">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="簡潔記事">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <title>簡潔記事</title>
   <style>
     :root {
       --bg-color: #f7f7f9;
       --card-bg: #ffffff;
       --text-main: #1d1d1f;
-      --text-sub: #8e8e93;
+      --text-sub: #636366;
       --border-color: #e5e5ea;
-      --primary-color: #007aff;
-      --danger-color: #ff3b30;
-      --completed-color: #a2a2a7;
+      --primary-color: #0066d6;
+      --danger-color: #d70015;
+      --completed-color: #6e6e73;
     }
 
     * {
@@ -64,8 +65,8 @@
     .feature-menu { position: absolute; top: calc(100% + 8px); left: 0; width: 190px; padding: 6px; background: #fff; border: 1px solid var(--border-color); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.14); z-index: 300; }
     .feature-menu-item { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 11px 10px; border: 0; border-radius: 8px; background: transparent; text-align: left; font-size: .9rem; cursor: pointer; color: var(--text-main); }
     .feature-menu-item:active { background: #f0f0f5; }
-    .feature-menu-item.disabled { color: #a1a1a8; cursor: not-allowed; }
-    .feature-menu-item span { font-size: .68rem; color: #a1a1a8; }
+    .feature-menu-item.disabled { color: #6e6e73; cursor: not-allowed; }
+    .feature-menu-item span { font-size: .68rem; color: #6e6e73; }
     /* 標題列的天氣、設定與編輯按鈕統一採用清理按鈕的尺寸。 */
     .header-top > .weather-header-btn,
     .feature-menu-wrap > .weather-header-btn,
@@ -76,7 +77,7 @@
     body.read-only-mode #important-date-add,
     body.read-only-mode #important-date-save,
     body.read-only-mode #important-date-detail-delete { display:none !important; }
-    .app-version { font-size: 0.72rem; color: #888; margin-left: auto; margin-right: 8px; white-space: nowrap; align-self: center; }
+    .app-version { font-size: 0.72rem; color: var(--text-sub); margin-left: auto; margin-right: 8px; white-space: nowrap; align-self: center; }
     .header-actions { display: flex; gap: 8px; align-items: center; }
     .icon-btn { width: 40px; height: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #d7dce5; border-radius: 12px; background: #fff; color: #343a46; font-size: 1.45rem; font-weight: 800; box-shadow: 0 2px 5px rgba(25,35,55,.10); cursor: pointer; transition: transform .12s ease, box-shadow .12s ease; }
     .icon-btn:active { transform: scale(.93); box-shadow: 0 1px 2px rgba(25,35,55,.12); }
@@ -911,6 +912,32 @@
     .guide-section p,.guide-section li { overflow-wrap:anywhere; }
     @media(max-width:420px) { .guide-modal{padding:14px}.guide-section{padding:11px}.guide-overlay{padding:8px 6px}.guide-toc-links{gap:5px}.guide-toc a{font-size:.68rem;padding:5px 6px} }
 
+  
+    /* 無障礙與手機操作：可見焦點、足夠觸控範圍、避免 iOS 輸入時自動放大。 */
+    :focus-visible { outline: 3px solid var(--primary-color); outline-offset: 2px; }
+    button.view-btn { border: 0; background: transparent; color: var(--text-main); font: inherit; }
+    .view-btn { min-height: 40px; display: flex; align-items: center; justify-content: center; }
+    .btn { min-height: 40px; }
+    .header-top > .weather-header-btn,
+    .feature-menu-wrap > .weather-header-btn,
+    .header-actions .icon-btn { height: 40px; }
+    .edit-item-btn, .del-btn { min-width: 40px; min-height: 40px; }
+    .item-content { min-height: 40px; }
+    input[type="text"], input[type="number"], input[type="date"], input[type="time"],
+    select, textarea { font-size: 16px; }
+    .important-date-form input, .important-date-form select { font-size: 16px; }
+    .quick-note-area { font-size: 1rem; }
+    .backup-reminder { display: none; align-items: center; gap: 10px; padding: 10px 14px;
+      background: #fff8e6; color: #5c4300; border-bottom: 1px solid #f0dfae;
+      font-size: .82rem; line-height: 1.45; }
+    .backup-reminder.show { display: flex; }
+    .backup-reminder p { flex: 1; }
+    .backup-reminder .btn { flex: 0 0 auto; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important; transition-duration: .01ms !important;
+        scroll-behavior: auto !important; }
+    }
   </style>
 </head>
 <body>
@@ -928,7 +955,7 @@
           <button type="button" class="feature-menu-item disabled" id="feature-fixed" disabled>📌 固定安排 <span>即將推出</span></button>
         </div>
       </div>
-      <div class="app-version">v56.73</div>
+      <div class="app-version">v56.74</div>
       <div class="header-actions">
         <button type="button" class="btn" id="clean-btn">清理完成</button>
         <button type="button" class="btn icon-btn" id="edit-btn" title="編輯事項" aria-label="編輯事項"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3.2 16.9 15.8 4.3a2.9 2.9 0 0 1 4.1 0l.8.8a2.9 2.9 0 0 1 0 4.1L8.1 21.8 2 23l1.2-6.1Zm1.4 1.1-.4 2 2-.4 1.2-1.2-1.6-1.6-1.2 1.2ZM8.1 16.8l1.6 1.6L19.3 8.8l-1.6-1.6-9.6 9.6Z" transform="translate(0 -1)"/></svg></button>
@@ -936,11 +963,11 @@
       </div>
     </div>
     <div class="view-controls">
-      <div class="view-switch">
-        <div class="view-btn active" id="tab-list">條列視圖</div>
-        <div class="view-btn" id="tab-cal">月曆視圖</div>
-        <div class="view-btn" id="tab-timeline">時間軸</div>
-        <div class="view-btn" id="tab-course">課程</div>
+      <div class="view-switch" role="tablist" aria-label="檢視方式">
+        <button type="button" class="view-btn active" id="tab-list" role="tab" aria-selected="true">條列視圖</button>
+        <button type="button" class="view-btn" id="tab-cal" role="tab" aria-selected="false">月曆視圖</button>
+        <button type="button" class="view-btn" id="tab-timeline" role="tab" aria-selected="false">時間軸</button>
+        <button type="button" class="view-btn" id="tab-course" role="tab" aria-selected="false">課程</button>
       </div>
       <button type="button" class="quick-note-trigger" id="quick-note-open" aria-label="開啟隨手寫" title="隨手寫">
         <span aria-hidden="true">✎</span><small>隨手寫</small>
@@ -958,6 +985,12 @@
         <button type="button" class="btn btn-primary" id="quick-note-close" style="flex:1;">完成</button>
       </div>
     </div>
+  </div>
+
+  <div class="backup-reminder" id="backup-reminder" role="status">
+    <p id="backup-reminder-text">資料只保存在這台裝置，建議匯出 JSON 備份，避免清除瀏覽器資料或換手機時遺失。</p>
+    <button type="button" class="btn btn-primary" id="backup-reminder-export">立即匯出</button>
+    <button type="button" class="btn" id="backup-reminder-dismiss">稍後提醒</button>
   </div>
 
   <div id="read-only-banner" style="display:none;padding:8px 14px;background:#eef5ff;color:#24558a;text-align:center;font-size:.78rem;font-weight:650;border-bottom:1px solid #d7e7fb;">📖 檢視模式｜記事與紀念日唯讀，天氣、計時器及匯出功能仍可使用</div>
@@ -1428,6 +1461,7 @@
         <input type="file" id="import-backup-file" accept="application/json,.json" style="display:none;">
       </div>
       <div style="font-size:0.72rem; color:var(--text-sub); margin-bottom:8px;">支援完整 JSON 備份；可合併、取代，或匯入成唯讀檢視裝置。</div>
+      <div id="backup-status" role="status" style="font-size:0.72rem; color:var(--text-sub); margin-bottom:8px;"></div>
       <button type="button" class="btn" id="import-viewer-backup-btn" style="width:100%;margin-bottom:8px;">📖 匯入為唯讀檢視裝置</button>
       <input type="file" id="import-viewer-backup-file" accept="application/json,.json" style="display:none;">
       <div style="font-size:0.85rem;font-weight:bold;margin:12px 0 6px;">手動雲端備份：</div>
@@ -2571,12 +2605,18 @@
       return viewerPushLockPromise;
     }
 
+    let saveFailureWarned = false;
     function saveAndRender() {
       if (!isEditing) {
         try {
           localStorage.setItem('LOCAL_DIARY', JSON.stringify(db));
         } catch (err) {
           console.error('LocalStorage 儲存受限', err);
+          // 儲存失敗若只寫 console，使用者會誤以為已存檔；明確提醒並建議先匯出。
+          if (!saveFailureWarned) {
+            saveFailureWarned = true;
+            alert('⚠️ 資料儲存失敗（瀏覽器儲存空間可能已滿或被封鎖）。\n目前的變更可能在重新整理後消失，請先到「設定」匯出 JSON 備份，再清理不需要的資料。');
+          }
         }
       }
       render();
@@ -2814,8 +2854,11 @@
     });
 
     function switchTab(activeId) {
-      document.querySelectorAll('.view-btn').forEach(btn => btn.classList.remove('active'));
-      document.getElementById(activeId).classList.add('active');
+      document.querySelectorAll('.view-btn').forEach(btn => {
+        const isActive = btn.id === activeId;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', String(isActive));
+      });
     }
 
     function getExpandedItems() {
@@ -3089,11 +3132,18 @@
       if(currentView==='cal')renderCalendar();if(currentView==='timeline')renderTimelineGantt();if(currentView==='course')renderCourseView();
     }
 
+    // 使用者輸入（或匯入備份）一律跳脫後才進 innerHTML，避免 <、> 等字元破壞版面或注入標記。
+    function escapeHtml(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
     function createItemRow(item) {
       const li = document.createElement('li');
       li.className = 'item-row';
       const em = item.emoji || userDefaultEmoji;
-      
+
       // 多天一次事項在條列式清單中隱藏時間，避免擠壓事項名稱。
       let timeDisp = '';
       if (item.taskType !== 'pick-one') {
@@ -3108,20 +3158,54 @@
       const realId = itemIdParts[0];
       const repeatIndex = itemIdParts.length > 1 ? Number(itemIdParts[1]) || 0 : 0;
 
-      const courseClick=item.courseReview?`openCourseReviewByKey('${encodeURIComponent(item.courseReviewKey)}')`:`confirmComplete('${realId}', ${repeatIndex})`;
-      const courseStatus=item.courseReview?`<button type="button" class="course-review-status-inline" onclick="event.stopPropagation();openCourseReviewByKey('${encodeURIComponent(item.courseReviewKey)}')">${item.courseReview.status==='done'?'🟢 已複習':'🔴 未複習'}</button>`:'';
+      const courseStatus = item.courseReview
+        ? `<button type="button" class="course-review-status-inline">${item.courseReview.status === 'done' ? '🟢 已複習' : '🔴 未複習'}</button>`
+        : '';
       li.innerHTML = `
-        <div class="item-content" onclick="${courseClick}">
-          <span class="item-emoji">${em}</span>
-          ${timeDisp ? `<span class="item-time">${timeDisp}</span>` : ''}
-          <span class="item-text ${item.completed ? 'completed' : ''}">${item.text}${modeHint}</span>
+        <div class="item-content">
+          <span class="item-emoji" aria-hidden="true">${escapeHtml(em)}</span>
+          ${timeDisp ? `<span class="item-time">${escapeHtml(timeDisp)}</span>` : ''}
+          <span class="item-text ${item.completed ? 'completed' : ''}">${escapeHtml(item.text)}${escapeHtml(modeHint)}</span>
           ${courseStatus}
         </div>
         <div class="action-btns">
-          <button type="button" class="edit-item-btn" onclick="openEditModal(${realId})">✏️</button>
-          <button type="button" class="del-btn" onclick="deleteItem('${realId}', ${repeatIndex})">✕</button>
+          <button type="button" class="edit-item-btn">✏️</button>
+          <button type="button" class="del-btn">✕</button>
         </div>
       `;
+
+      const content = li.querySelector('.item-content');
+      const activate = () => {
+        if (item.courseReview) openCourseReviewByKey(encodeURIComponent(item.courseReviewKey));
+        else confirmComplete(realId, repeatIndex);
+      };
+      content.addEventListener('click', activate);
+      if (!item.courseReview) {
+        // 讓鍵盤使用者也能切換完成狀態；課程列內含按鈕，不再巢狀加 role。
+        content.setAttribute('role', 'button');
+        content.setAttribute('tabindex', '0');
+        content.setAttribute('aria-pressed', String(Boolean(item.completed)));
+        content.setAttribute('aria-label', `${item.text}（${item.completed ? '已完成' : '未完成'}，按 Enter 切換）`);
+        content.addEventListener('keydown', event => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            activate();
+          }
+        });
+      } else {
+        const statusBtn = li.querySelector('.course-review-status-inline');
+        statusBtn.addEventListener('click', event => {
+          event.stopPropagation();
+          openCourseReviewByKey(encodeURIComponent(item.courseReviewKey));
+        });
+      }
+      const editBtn = li.querySelector('.edit-item-btn');
+      editBtn.setAttribute('aria-label', `編輯事項：${item.text}`);
+      // 傳回原始 id（保留型別）：openEditModal 以 === 比對，字串 id 的匯入資料才編輯得到。
+      editBtn.addEventListener('click', () => openEditModal(item.id));
+      const delBtn = li.querySelector('.del-btn');
+      delBtn.setAttribute('aria-label', `刪除事項：${item.text}`);
+      delBtn.addEventListener('click', () => deleteItem(realId, repeatIndex));
       return li;
     }
 
@@ -4147,6 +4231,61 @@
       };
     }
 
+    // 備份提醒：只新增兩個時間戳 key，不更動 LOCAL_DIARY 等既有資料格式。
+    const LAST_BACKUP_AT_KEY = 'SIMPLE_DIARY_LAST_BACKUP_AT_V1';
+    const BACKUP_REMINDER_SNOOZE_KEY = 'SIMPLE_DIARY_BACKUP_REMINDER_SNOOZE_V1';
+    const BACKUP_REMINDER_DAYS = 14;
+    function markBackupDone() {
+      try {
+        localStorage.setItem(LAST_BACKUP_AT_KEY, new Date().toISOString());
+        localStorage.removeItem(BACKUP_REMINDER_SNOOZE_KEY);
+      } catch (_) {}
+      updateBackupStatus();
+      const banner = document.getElementById('backup-reminder');
+      if (banner) banner.classList.remove('show');
+    }
+    function updateBackupStatus() {
+      const el = document.getElementById('backup-status');
+      if (!el) return;
+      const last = Date.parse(localStorage.getItem(LAST_BACKUP_AT_KEY) || '');
+      el.textContent = Number.isFinite(last)
+        ? '上次備份：' + new Date(last).toLocaleString('zh-TW') + '。資料只存在這台裝置，清除瀏覽器網站資料會一併刪除，建議至少每 ' + BACKUP_REMINDER_DAYS + ' 天備份一次。'
+        : '尚未在此裝置匯出或上傳過備份。資料只存在這台裝置，清除瀏覽器網站資料會一併刪除。';
+    }
+    function maybeShowBackupReminder() {
+      updateBackupStatus();
+      if (readOnlyMode || !Array.isArray(db) || !db.length) return;
+      // 請瀏覽器把本站儲存標記為持久，降低空間不足時被自動清除的機會（不保證）。
+      if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist().catch(() => {});
+      }
+      const now = Date.now();
+      const snoozeUntil = Date.parse(localStorage.getItem(BACKUP_REMINDER_SNOOZE_KEY) || '');
+      if (Number.isFinite(snoozeUntil) && snoozeUntil > now) return;
+      const last = Date.parse(localStorage.getItem(LAST_BACKUP_AT_KEY) || '');
+      const overdue = !Number.isFinite(last) || (now - last) > BACKUP_REMINDER_DAYS * 86400000;
+      if (!overdue) return;
+      const text = document.getElementById('backup-reminder-text');
+      if (text) {
+        text.textContent = Number.isFinite(last)
+          ? '已超過 ' + BACKUP_REMINDER_DAYS + ' 天沒有備份。資料只保存在這台裝置，建議匯出 JSON，避免清除瀏覽器資料或換手機時遺失。'
+          : '資料只保存在這台裝置，尚未備份。建議匯出 JSON，避免清除瀏覽器資料或換手機時遺失。';
+      }
+      const banner = document.getElementById('backup-reminder');
+      if (banner) banner.classList.add('show');
+    }
+    document.getElementById('backup-reminder-export').addEventListener('click', () => {
+      document.getElementById('export-backup-btn').click();
+    });
+    document.getElementById('backup-reminder-dismiss').addEventListener('click', () => {
+      try {
+        localStorage.setItem(BACKUP_REMINDER_SNOOZE_KEY,
+          new Date(Date.now() + 7 * 86400000).toISOString());
+      } catch (_) {}
+      document.getElementById('backup-reminder').classList.remove('show');
+    });
+    maybeShowBackupReminder();
+
     document.getElementById('export-backup-btn').addEventListener('click', () => {
       const backup = buildFullBackup();
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json;charset=utf-8' });
@@ -4158,6 +4297,7 @@
       link.click();
       link.remove();
       URL.revokeObjectURL(url);
+      markBackupDone();
     });
 
     // AI 行程匯出：保留所有原始事項與類型，不展開重複項目，避免重複資料失真。
@@ -4261,6 +4401,7 @@
         const result = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(result.error || 'HTTP ' + response.status);
         cloudBackupStatus('上傳完成。雲端備份將保留 30 天。');
+        markBackupDone();
         alert('雲端備份上傳成功！\n\n你的配對碼：' + code + '\n\n請把配對碼提供給要檢視資料的裝置。之後再次上傳會沿用這組配對碼。');
       } catch (error) {
         cloudBackupStatus('上傳失敗：' + error.message);
@@ -4485,7 +4626,12 @@
         }).catch(error => {
           console.warn('Service Worker 註冊失敗：', error);
         });
+        // 首次安裝時 clients.claim() 也會觸發 controllerchange；那時不該重整打斷使用者。
+        const hadController = Boolean(navigator.serviceWorker.controller);
+        let reloadingForUpdate = false;
         navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (!hadController || reloadingForUpdate) return;
+          reloadingForUpdate = true;
           window.location.reload();
         });
       });
